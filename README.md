@@ -105,9 +105,26 @@ Rules:
 - Only `plugin.json` goes inside `.claude-plugin/`. `skills/`, `hooks/` and `agents/` sit at the plugin root.
 - Don't add hook config files (such as `hooks/hooks.json`) until hooks are actually needed.
 - No top-level `bin/` directory in any plugin, because claude.ai rejects plugins that have one.
-- No `version` field in `plugin.json` or `marketplace.json`, so every pushed commit counts as a new version.
+- Set `version` in each `plugin.json` only, never in `marketplace.json`, so the two can't drift apart. See [Versioning](#versioning).
 - No `CLAUDE.md` anywhere. Plugins install at user level and work in every project.
 - Use `skills/` only, with no `commands/` folder.
+
+## Versioning
+
+Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current version of both plugins: `0.1.0`.
+
+**Always bump the version of a plugin when you push a change to it.** Once `version` is set, users only receive an update when the number changes.
+
+| Bump                       | When                                                       | Example         |
+|----------------------------|------------------------------------------------------------|-----------------|
+| **PATCH**                  | Wording fixes or small tweaks to a skill                   | 0.1.0 → 0.1.1   |
+| **MINOR**                  | A new skill, or a noticeable change in a skill's behavior  | 0.1.0 → 0.2.0   |
+| **MAJOR**                  | A skill is renamed or removed, or a change breaks usage    | 0.x → 1.0.0     |
+
+- `rs` and `rs-dev` are versioned separately. Only bump the plugin that changed.
+- Stay on `0.x` while the skills are still changing. Move to `1.0.0` when they are stable.
+- Optional: tag releases in git, e.g. `rs--v0.1.0` and `rs-dev--v0.1.0`.
+- To check what is installed, run `/plugin` and look at the version of each plugin.
 
 ## Adding a skill
 
