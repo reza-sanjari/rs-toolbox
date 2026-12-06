@@ -1,115 +1,124 @@
 ---
 name: visualize
 description: >
-  One visual answer: show the answer mainly as styled cards, charts, tables, and
-  diagrams instead of plain text, choosing the form that fits the content.
-  Applies to the next answer only. Use when the user says "visualize", "show it
-  visually", "show me", "as cards", "make a chart", "graph it", "put it in a
-  table", "compare visually", or asks for options, rankings, or numbers they
-  want to see at a glance.
+  One visual answer: build the answer as a single self-contained HTML file with
+  a modern, polished layout that fits the content. Saved as a local file where
+  files can be written (shown in the app automatically when possible, otherwise
+  with its path), or published as a private artifact where they cannot, such as
+  claude.ai web. Follow-ups about the visual update the same file. Applies to the
+  next answer only.
+disable-model-invocation: true
 ---
 
 # visualize
 
-Answer with visuals first and short text second. Applies to **one answer only**.
+Answer with a visual first and short text second. The visual is **always one self-contained HTML file**, never an inline chat widget and never a plain-text answer. Applies to **one answer only**, plus follow-ups about that visual (see below).
 
 ## Which answer
 
 - If the user wrote a question with the command, answer it now: $ARGUMENTS
 - If nothing was written with the command, apply this to your answer to the user's next message. Confirm in a few words, for example "OK, next answer will be visual."
 
-After that one answer, go back to how you answered before (normal, or brief if brief mode is on).
+## Follow-ups
 
-## Pick the form from the content
+After the visual answer, a message that is about that visual (change colors, add a column, fix a chart, explain a part, add more items) **updates the same visual**:
 
-| Content                                   | Form                                                     |
-|-------------------------------------------|----------------------------------------------------------|
-| Options to choose from (places, products, tools) | One card each: name, rating, 2 to 5 key facts, a short verdict |
-| Numbers over time                         | Line or area chart                                       |
-| Numbers per category, rankings            | Bar chart, sorted                                        |
-| Parts of a whole                          | Stacked bar or donut                                     |
-| Several items × several attributes        | Comparison table, best value per row highlighted         |
-| Steps, processes, how things connect      | Flow or box diagram                                      |
-| Key figures                               | Stat tiles: one big number, a label, a change indicator  |
+- Local file: edit the same file in place, keep its name, and show it again the same way as before.
+- Artifact: publish a new version of the same artifact, not a new one.
+- Keep everything the user did not ask to change.
 
-Combine forms when it helps, for example stat tiles above a chart. Use real data from the conversation or your knowledge. Never invent numbers to fill a chart; if data is missing or estimated, say so.
+A message about something else ends visualize mode: answer it the way you answered before (normal, or brief if brief mode is on).
 
-**Nothing worth showing** (a yes/no question, a single fact, a short definition): answer in plain text and add one line saying a visual would not add anything here.
+## Pick the layout from the content
 
-## claude.ai: Visualizer widgets
+Do not default to cards. Choose whatever makes the content easiest to read and use, and mix elements when it helps. Examples:
 
-If the `mcp__visualize__show_widget` tool is available:
+- Options to compare: cards, or a comparison table with the best value highlighted.
+- Numbers over time, per category, or parts of a whole: line, bar, or donut charts.
+- Steps, plans, to-dos, setup guides: a checklist the user can tick off.
+- Many sections or topics: a menu, sidebar, or tabs.
+- Processes and connections: a flow or box diagram.
+- Key figures: big stat tiles.
+- A short answer: one clean, well-designed panel. Even a small answer gets a file.
 
-1. Call `mcp__visualize__read_me` once per conversation, silently, before the first widget. Load the modules you need (`chart`, `diagram`, `interactive`, `mockup`, `art`).
-2. Call `mcp__visualize__show_widget` with an HTML fragment (or an `<svg>`). It renders inline in the chat.
-3. Do not use markdown tables or the Artifact tool, unless the user asks for something to keep or share.
+Use real data from the conversation or your knowledge. Never invent numbers to fill a chart; if data is missing or estimated, say so in the file.
 
-### Widget rules
+## Delivery
 
-- Send a fragment only: no `<!DOCTYPE>`, `<html>`, `<head>`, or `<body>`.
-- The outer background stays transparent. Dark backgrounds go on inner elements such as cards.
-- Never use `position: fixed`. The iframe sizes itself to the content.
-- Must look right in light and dark mode: give every card its own explicit dark background and light text, or use the provided CSS variables (`--text-primary`, `--surface-2`, `--border`, ...).
-- No HTML comments. No font size below 11px.
-- `<style>` and `<script>` are allowed. Scripts run after streaming ends, so cards can be built from a JS data array.
-- External libraries only from cdnjs.cloudflare.com, cdn.jsdelivr.net, unpkg.com, or esm.sh. Fonts only from Google Fonts.
-- Explanations go in the normal chat text, not inside the widget.
+Pick the first option that works.
 
-### Style: dark neon glow
+### Local file (files can be written)
 
-The user explicitly wants this style. It overrides the default flat, minimal style guide from `read_me`.
+1. **Write** one file named `visualize-<short-topic>.html` (lowercase, hyphens) to the session's temporary or scratchpad directory if the environment gives one, otherwise the OS temp folder. Use the full absolute path.
+2. **Show it automatically if possible:** if the app has a way to show a local file to the user inline (for example a side panel or file preview), use it to render the file. If not, skip this step.
+3. **Never open the browser yourself.** Do not run any command that launches a browser.
+4. **Then give the user:**
+   - the full absolute path in one piece
+   - the open command for their OS in its own single-line code block, tagged with the matching shell so apps can add a Run button, for example on Windows:
+     ```powershell
+     Start-Process "C:\full\path\visualize-topic.html"
+     ```
+     On macOS use `open "<path>"` in a `bash` block, on Linux `xdg-open "<path>"`.
 
-- Cards on a dark background (around `#0f1220` to `#161a2e`) with rounded corners (12 to 16px) and a 1px border in the accent color at low opacity.
-- Neon accents: cyan `#22d3ee`, magenta `#e879f9`, lime `#a3e635`, amber `#fbbf24`. One accent per card or series, used consistently.
-- Glow with `box-shadow`, for example `0 0 18px rgba(34,211,238,.35)`. Cards stay static: no hover glow, no lift, normal text cursor. Only follow-up links react on hover (see below).
-- Chart lines and bars in the accent colors, with a soft glow (`filter: drop-shadow(...)`). Gridlines faint, labels readable.
-- Clear hierarchy: big bold title, ★ ratings or key number prominent, details smaller and muted.
-- Responsive grid for cards (`display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr))`).
+Nothing is uploaded on this route. Do not also publish an artifact.
 
-### Clickable follow-ups
+### Artifact (files cannot be written, such as claude.ai web)
 
-The user must be able to select and copy any text in a widget without sending a prompt. So only small, explicit links are clickable, never cards, chart items, or wrappers.
+1. Use the platform's artifact feature or artifact tools. If they come with page rules or a guide, read it once before the first publish and follow it.
+2. Publish the same single self-contained HTML document as a new artifact with a clear title. It starts private to the user. Give the user its link if one is returned; do not describe it as shared.
+3. Do not publish content that is sensitive, or that imitates a real person or organization. Use the last option for that.
 
-- Where a natural next question exists, add a small link such as "Details →" or "Setup →" at the bottom of the card. Only this link calls `sendPrompt("...")`, for example "Tell me more about Café Luna".
-- Charts: bars, points, and slices are not clickable. If follow-ups make sense, put small links below the chart, for example "Berlin details →".
-- Never put `onclick` (or any click handler) on a card, chart element, or container. No `cursor: pointer` and no `user-select: none` outside the links.
-- The link gets its own hover effect: accent-colored glow or underline and `cursor: pointer`. Nothing else in the widget reacts on hover.
-- Skip links when no useful follow-up exists.
+### Neither is possible
 
-## Claude Code and other text-only places
+Give the complete HTML document in one `html` code block, and one line telling the user to save it as an `.html` file and open it.
 
-If the Visualizer tool is not available (Claude Code terminal, or claude.ai without it), use text visuals in the chat. No colors or glow are possible here.
+## File rules
 
-- **Cards:** box-drawing characters, one box per item.
-  ```
-  ╭─ Café Luna ────────────── ★★★★☆ 4.3 ─╮
-  │ 🍝 Italian · €€ · 0.4 km             │
-  │ 🟢 Open now · terrace                │
-  │ Best for: quiet dinner               │
-  ╰──────────────────────────────────────╯
-  ```
-- **Charts:** Unicode bars, sorted, with values.
-  ```
-  Berlin   ████████████████░░░░  82
-  Vienna   ████████████░░░░░░░░  61
-  Graz     ██████░░░░░░░░░░░░░░  30
-  ```
-- **Tables:** markdown tables for comparisons.
-- **Color cues:** 🟢🟡🔴 for good / medium / bad, ▲▼ for change, ★ for ratings.
-- **Diagrams:** boxes and arrows (`┌─┐ │ └─┘ → ↓`).
+- **Single file.** Inline `<style>` and `<script>`. No build step, no local assets.
+- **Offline-safe.** Draw charts as hand-written SVG or CSS. No chart libraries. System font stack, no web fonts required.
+- Complete document: `<!DOCTYPE html>`, `<meta charset>`, `<meta name="viewport">`, a `<title>`.
+- Build repeated items from a JS data array so the data lives in one place.
+- Responsive, readable down to about 360px wide.
+- Accessible: real `<button>` for clickable things, visible focus ring, text contrast of at least 4.5:1, no font below 12px, meaning never carried by color alone.
+- Respect `@media (prefers-reduced-motion: reduce)`: turn animations off.
+- All the content and details live in the file. The chat text only carries the takeaway.
 
-Keep boxes aligned, and keep lines short enough for a normal terminal width (about 80 characters).
+## Style: modern, dark neon glow
+
+Default to a polished, modern UI. Never plain or minimal unless the user asks for it.
+
+- Deep navy page background, slightly lighter surfaces, rounded corners, 1px borders in an accent color at low opacity.
+- Neon accents: cyan `#22d3ee`, magenta `#e879f9`, lime `#a3e635`, amber `#fbbf24`. One accent per item or series, used consistently.
+- Soft glow with `box-shadow` and `filter: drop-shadow` on chart strokes.
+- Clear hierarchy: large bold title, key number or rating prominent, details smaller and muted. Generous spacing, tabular numerals.
+
+## Animation (only where it helps)
+
+Animate to explain or give feedback, not to decorate. Good: staggered fade-in on load, bars growing, lines drawing in, numbers counting up, smooth expand and collapse, tab transitions. Skip constant looping motion and anything distracting. Keep each animation under about 900ms.
+
+## Interaction
+
+- Text must stay selectable and copyable. Never put click handlers on whole cards, rows, chart elements, or containers.
+- Only explicit controls are clickable: buttons, tabs, menu items, sort headers, filter chips, checkboxes, expand toggles. Give them a pointer cursor, a visible hover and focus state, and a small hint (for example "Details ▾").
+- Static content does not react on hover: no lift, glow, or pointer cursor.
+- Chart values may show a tooltip on hover or focus.
+- Checklists can be ticked off; keep the state in the page only.
+- Every code block, command, and file path gets a small "Copy" button that copies its exact text and briefly shows "Copied ✓". Place it right next to the text, or floating over the end (top-right) of a code block. Give the button its own background color, clearly different from the code background, so it never blends in. Keep it always visible (not only on hover), and use the clipboard API with a select-text fallback where that is blocked.
+- Add interaction only when it is useful. The file cannot message the chat, so keep all details embedded in it.
 
 ## Text around the visual
 
-- One or two sentences before or after the visual: the main takeaway or recommendation.
+- One or two sentences: the main takeaway or recommendation.
 - Do not repeat in text what the visual already shows.
 - Keep exact things exact: names, numbers, code, and commands stay complete and unchanged.
 - Answer in the language the user writes in.
 
 ## Before sending
 
-1. Does the form match the content (cards for options, charts for numbers)?
+1. Does the layout fit the content, not just cards by habit?
 2. Is every number real, or clearly marked as an estimate?
-3. Widget: fragment only, transparent outer background, no comments, no `position: fixed`, readable in light and dark mode? Only the small follow-up links are clickable, and all other text can be selected?
-4. Is any text repeating what the visual shows? Delete it.
+3. One self-contained file, no external dependencies, opens correctly by double-click?
+4. Text selectable, only explicit controls clickable, copy buttons on all code and commands with a distinct background, animations purposeful, reduced-motion respected?
+5. Local file: shown automatically if the app allows it, browser **not** opened, full path and open command given? Artifact: published privately and the link given?
+6. Follow-up: same file or artifact updated, not a new one?
+7. Any chat text repeating what the visual shows? Delete it.
