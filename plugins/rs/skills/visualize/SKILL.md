@@ -5,9 +5,11 @@ description: >
   a modern, polished layout that fits the content. Saved as a local file where
   files can be written (shown in the app automatically when possible, otherwise
   with its path), or published as a private artifact where they cannot, such as
-  claude.ai web. Follow-ups about the visual update the same file. Applies to the
-  next answer only.
-disable-model-invocation: true
+  claude.ai web. Use when the user writes "visualize" or "/rs:visualize" anywhere
+  in a message, also in the middle or at the end, or asks to see the answer
+  visually or as a visual page. Not when they only talk about the skill, and not
+  for charts or visuals inside their own project. Follow-ups about the visual
+  update the same file. Applies to one answer only.
 ---
 
 # visualize
@@ -17,7 +19,8 @@ Answer with a visual first and short text second. The visual is **always one sel
 ## Which answer
 
 - If the user wrote a question with the command, answer it now: $ARGUMENTS
-- If nothing was written with the command, apply this to your answer to the user's next message. Confirm in a few words, for example "OK, next answer will be visual."
+- If the user asked for this inside a message, at any place in it, answer that message now.
+- Only if the command was sent alone, with no question anywhere in the message, apply this to your answer to the user's next message. Confirm in a few words, for example "OK, next answer will be visual."
 
 ## Follow-ups
 

@@ -16,13 +16,15 @@ Personal Claude plugin marketplace with reusable skills (and later hooks and sub
 | Skill            | Starts                        | Lasts        | What it does                                                   |
 |------------------|-------------------------------|--------------|----------------------------------------------------------------|
 | `/rs:brief`      | Automatically or by command   | Whole session | Short, focused answers in simple sentences. Say "stop brief" or "normal mode" to turn it off. |
-| `/rs:tldr`       | By command only               | One answer   | A few sentences at most, nothing extra.                        |
+| `/rs:tldr`       | Automatically or by command   | One answer   | A few sentences at most, nothing extra.                        |
 | `/rs:detailed`   | By command only               | One answer   | A complete explanation in simple sentences, without repetition. |
-| `/rs:visualize`  | By command only               | One answer (plus follow-ups on it) | Answers with a single self-contained HTML file: a modern dark neon page whose layout (cards, tables, charts, menus, checklists, diagrams) fits the content, with light animations. Where files can be written it is a local file, shown in the side panel when possible, with its path and an open command. Where they cannot, such as claude.ai web, it is a private artifact. Follow-ups about the visual update the same file. |
+| `/rs:visualize`  | Automatically or by command   | One answer (plus follow-ups on it) | Answers with a single self-contained HTML file: a modern dark neon page whose layout (cards, tables, charts, menus, checklists, diagrams) fits the content, with light animations. Where files can be written it is a local file, shown in the side panel when possible, with its path and an open command. Where they cannot, such as claude.ai web, it is a private artifact. Follow-ups about the visual update the same file. |
 | `/rs:grill`      | Automatically or by command   | Whole session | Asks clarifying questions in small batches, flags contradictions, skips trivial points, and confirms a summary before starting. Say "stop grill" or "normal mode" to turn it off. |
 | `/rs:grill-full` | By command only               | Whole session | Like `grill`, but asks about every open point and picks no defaults. |
 
 `/rs:tldr`, `/rs:detailed` and `/rs:visualize` accept a question after the command. Without one, they apply to the next message.
+
+`tldr` and `visualize` also work anywhere in a message, for example "why does this fail? tldr" or "compare these options and visualize it". Claude then starts the skill itself. `detailed` still has to be the command at the start.
 
 ### `rs-dev`
 
@@ -120,7 +122,7 @@ Rules:
 
 ## Versioning
 
-Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.1.0`, `rs-dev` `0.2.0`.
+Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.2.0`.
 
 **Always bump the version of a plugin when you push a change to it.** Once `version` is set, users only receive an update when the number changes.
 
