@@ -24,6 +24,15 @@ Personal Claude plugin marketplace with reusable skills (and later hooks and sub
 
 `/rs:tldr`, `/rs:detailed` and `/rs:visualize` accept a question after the command. Without one, they apply to the next message.
 
+### `rs-dev`
+
+| Skill               | Starts          | What it does |
+|---------------------|-----------------|--------------|
+| `/rs-dev:plan-task` | By command only | Sizes up a task and recommends a setup: one session, one session with subagents, or a manager with worker sessions. For the last one it writes a plan to `.plans/`, which is never committed. |
+| `/rs-dev:run-plan`  | By command only | Manages that plan: one worker session per step, short reports, and your go before each step. Run it again in a new session to take over a half-finished plan. Starting sessions by itself needs the Claude desktop app. |
+
+**Typical use:** `/rs-dev:plan-task <task or ticket>`, then `/rs-dev:run-plan <plan file>` in a new session.
+
 ## Modes
 
 A "mode" is just the set of plugins you install:
@@ -111,7 +120,7 @@ Rules:
 
 ## Versioning
 
-Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current version of both plugins: `0.1.0`.
+Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.1.0`, `rs-dev` `0.2.0`.
 
 **Always bump the version of a plugin when you push a change to it.** Once `version` is set, users only receive an update when the number changes.
 

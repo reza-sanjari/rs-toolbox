@@ -1,0 +1,95 @@
+---
+name: plan-task
+description: >
+  Size up a task, recommend how to run it (one session, one session with
+  subagents, or a manager with worker sessions), and for big tasks write a plan
+  file that /rs-dev:run-plan carries out. Invoke only with /rs-dev:plan-task.
+disable-model-invocation: true
+---
+
+# plan-task
+
+Task: $ARGUMENTS
+
+If no task is given, use the one from the conversation, or ask for it. This skill only plans. Do not start the work itself.
+
+## 1. Look at the task
+
+- Read what the user gave you: text, files, links. For a ticket or document link, use a connected tool if there is one. If there is none, ask the user to paste the content.
+- Look at the parts of the project the task touches, just enough to size it.
+- Ask only what you cannot find out yourself and what would change the result. Use the interactive question UI (`AskUserQuestion`), up to 4 questions per round, recommended option first. Raise contradictions first.
+
+## 2. Recommend a setup
+
+Pick the smallest setup that works:
+
+| Setup | When |
+|---|---|
+| **One session** | The work fits comfortably in one context, and one approval at the end is enough. |
+| **One session + subagents** | It still fits in one session, but needs wide reading or an independent review that would fill it up. |
+| **Manager + worker sessions** | Several steps that each need the user's approval, need different models, or together do not fit in one context. |
+
+Running steps in parallel is not a separate setup. It is a choice per step in the third one.
+
+Tell the user, in a few lines: the setup, the two or three reasons that decided it, and what would change your mind. No scores. Then ask them to confirm the setup through the question UI.
+
+**One session, with or without subagents:** give a short outline in chat, with the model to use, and stop. Write no plan file. If subagents are used, say which jobs they get, and follow "Models and limits" below.
+
+**Manager + worker sessions:** continue with step 3.
+
+## 3. Ask the detailed questions
+
+Settle what the early steps depend on. For later steps, settle only what would change the order or the goal. The rest is decided when the step comes up.
+
+## 4. Split into steps
+
+- One step is one worker session with one clear result that can be checked.
+- Every session costs a lot just to start. Join tiny steps (create a branch, change a setting) to a neighbour.
+- A step that has to read widely and also build a lot is too big for one context. Split it.
+- Put the riskiest unknown first, so that a surprise changes the plan early.
+- Mark steps as parallel only if they touch different files and neither needs the other's result. Each parallel step gets its own worktree, and a later step merges them.
+
+### Models and limits
+
+- **Sonnet:** the default, for every step with clear criteria.
+- **Opus:** only where a mistake would spread to later steps and be hard to notice. Give the reason in the step. If more than about a third of the steps need it, look again.
+- **Haiku:** only for subagents that gather or check something simple, never for a worker session.
+- The manager runs on the strongest model in the plan, because it cannot start a worker on a stronger model than its own.
+- Skills and project agents can pin their own model or a turn limit (`model:` and `maxTurns:` at the top of their file). Check the ones the plan relies on, and write down what matters in the step.
+
+## 5. Write the plan file
+
+Write it to `.plans/<short-name>.md` in the project's main checkout. Never commit it. In a git repository, first create `.plans/.gitignore` with the single line `*`, so that the folder ignores itself. Leave the project's own `.gitignore` alone. Check with `git status` that nothing from `.plans/` shows up.
+
+Use this format:
+
+```markdown
+# <Task>
+
+**Goal:** <one or two sentences: what is true when this is finished>
+**Not included:** <what is deliberately left out>
+**Links:** <ticket, documents>
+**Branch:** <branch> · **Manager model:** <model>
+**Commits:** <each worker commits its own finished step, no push | other>
+
+## Decisions
+- <only decisions that a step relies on, one line each, with the reason>
+
+## Changes
+<empty at the start; run-plan keeps this up to date>
+
+## Steps
+
+### A. <title> · todo
+- **Goal:** <result, not the method>
+- **Done when:** <criteria that can be checked>
+- **Read:** <files, sections, links>
+- **Depends on:** <steps, or nothing> · **Model:** <model> · **Parallel with:** <steps, or leave out>
+- **Watch out:** <only if there is something>
+```
+
+Write no full prompts. `run-plan` builds each one when the step starts, from the plan as it is then.
+
+## 6. Hand over
+
+Show the user the steps as a short table (step, result, model) and ask them to approve or change the plan. After approval, tell them to open a new session on the manager model and run `/rs-dev:run-plan <absolute path to the plan>`. A new session keeps everything from planning out of the manager's context.
