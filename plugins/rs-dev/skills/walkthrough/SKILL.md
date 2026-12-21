@@ -79,7 +79,8 @@ One or two lines: what happened, whether it matched what you expected, and what 
 
 Write every decision from rule 1 and rule 3 to a log file, so the user can reread it later:
 
-- Path: `.plans/walkthrough-<short-topic>.md` in the project's main checkout, not in a worktree. If `.plans/` does not exist, create it with a `.plans/.gitignore` that holds the single line `*`, so it is never committed.
+- Path: `.plans/walkthrough-<short-topic>.md` in the folder you work in. In a worktree that is the worktree, because the app does not let you edit files outside it. If `.plans/` does not exist, create it with a `.plans/.gitignore` that holds the single line `*`, so it is never committed.
+- A log in a worktree is deleted with the worktree. Say so when you give the user its path.
 - One entry per decision:
   ```markdown
   ### <decision, a few words>

@@ -105,4 +105,4 @@ Write no full prompts. `run-plan` builds each one when the step starts, from the
 
 ## 6. Hand over
 
-Show the user the steps as a short table (step, result, model) and ask them to approve or change the plan. After approval, tell them to open a new session on the manager model and run `/rs-dev:run-plan <absolute path to the plan>`. A new session keeps everything from planning out of the manager's context.
+Show the user the steps as a short table (step, result, model) and ask them to approve or change the plan. After approval, tell them to open a new session on the manager model, with the worktree option on, and run `/rs-dev:run-plan <absolute path to the plan>`. A new session keeps everything from planning out of the manager's context. Also tell them that the manager moves the plan into its worktree and works on it there, so this copy goes out of date.

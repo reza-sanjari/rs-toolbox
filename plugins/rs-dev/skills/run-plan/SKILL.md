@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 Plan: $ARGUMENTS
 
-If no path is given, look in `.plans/` of the project's main checkout. If there are several unfinished plans, ask which one.
+If no path is given, look in `.plans/` of the folder you are in, then of the project's main checkout. If there are several unfinished plans, ask which one.
 
 ## Your role: manager only
 
@@ -34,6 +34,11 @@ If the user asks you for project work, offer to send it to the right worker or t
 ## Start or continue
 
 Read the plan. It is the only source for where things stand, also if an earlier manager did the first steps.
+
+**Move the plan into your worktree.** If you run in a worktree and the plan is outside it, the app does not let you edit it there. So first, without asking:
+1. Copy the plan to `.plans/` in your worktree, together with `.plans/.gitignore` (create it with the single line `*` if it is missing). Check with `git status` that nothing from `.plans/` shows up.
+2. From now on, use only that copy: for your edits, in every worker prompt and in the handover to the next manager. Never edit the old one.
+3. Tell the user in one line where the plan is now, and that the old one in the main checkout is out of date and can be deleted.
 
 Take the task name from the plan's `**Name:**` line. If it has none (an older plan), suggest one the way `plan-task` does, ask the user to confirm it, and add it to the plan. Then, in the desktop app (skip what does not exist):
 1. Rename this session to `<name> · manager` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`). If your title already is `<name> · manager <n>`, keep it.
@@ -132,4 +137,4 @@ After each step, check how full you are with `mcp__ccd_session_mgmt__get_usage`.
 
 ## At the end
 
-When every step is done, compare the plan's goal with the reports. Tell the user in a few lines what exists now, what is still unproven, and what is left to them, such as a push or a pull request. Keep the plan file unless the user wants it deleted.
+When every step is done, compare the plan's goal with the reports. Tell the user in a few lines what exists now, what is still unproven, and what is left to them, such as a push or a pull request. Keep the plan file unless the user wants it deleted. If it is in your worktree, say so: it is deleted with the worktree, so the user should copy it out first if they want to keep it.
