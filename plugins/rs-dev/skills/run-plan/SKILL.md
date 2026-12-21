@@ -36,13 +36,14 @@ If the user asks you for project work, offer to send it to the right worker or t
 Read the plan. It is the only source for where things stand, also if an earlier manager did the first steps.
 
 Take the task name from the plan's `**Name:**` line. If it has none (an older plan), suggest one the way `plan-task` does, ask the user to confirm it, and add it to the plan. Then, in the desktop app (skip what does not exist):
-1. Rename this session to `<name> · manager` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`).
-2. Create the sidebar section `<name>` with `mcp__ccd_sidebar__create_section` (it returns the existing one if the planner made it), and move this session into it with `mcp__ccd_sidebar__move_sessions` (`session_ids: ["self"]`). Workers you start are nested under you, so they need no move.
+1. Rename this session to `<name> · manager` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`). If your title already is `<name> · manager <n>`, keep it.
+2. Create the sidebar section `<name>` with `mcp__ccd_sidebar__create_section` (it returns the existing one if the planner made it), and move this session into it with `mcp__ccd_sidebar__move_sessions` (`session_ids: ["self"]`). Workers you start are nested under you, so they need no move. If you are nested under an earlier manager, the move leaves you there: the user takes you out from the row's menu.
 
 Check the plan's `**Branch:**` line against the branch you are on (`git branch --show-current`). The app creates the branch when the user starts you in a worktree, so never create or switch branches yourself.
 - It says `set by the manager`: write your branch there. Workers commit to it.
 - It names your branch: go on.
-- It names another branch: change nothing and stop. The earlier steps' commits are on that branch. Tell the user to start you again in that branch's worktree.
+- It names another branch, but no step is `done` or `running`: nothing was committed there yet, so write your branch instead.
+- It names another branch and a step is `done` or `running`: change nothing and stop. The earlier steps' commits are on that branch. Tell the user.
 
 If a step is marked `running`, find its session by the id in the plan before doing anything else, and do not start it twice.
 
@@ -78,6 +79,7 @@ End with this report, at most 15 lines:
 - Result: what exists now
 - Evidence: one line per "Done when" point
 - Commit: hash
+- Branch: <the branch you committed to; parallel steps only>
 - Different from the plan: what you did differently and what it means for later steps, or "nothing"
 - Not checked: what is still unproven, or "nothing"
 ```
@@ -96,7 +98,7 @@ Do not look in on it. The app wakes you each time the worker ends a turn, which 
 
 Do this before you report, so that a new manager could take over at any moment.
 
-- Shorten the finished step to its title, `done`, the commit, and one or two lines on the result.
+- Shorten the finished step to its title, `done`, the commit, and one or two lines on the result. For a parallel step, also keep its branch: the step that merges it needs the name. Put the branches to merge into that step's prompt.
 - Read "Different from the plan" and ask: **would a later step go wrong without knowing this?**
   - **No:** write nothing. The commit has the details.
   - **Yes:** correct the decision where it stands, so there is never an old and a new version. Fix every later step it affects, not just the next one. Add one line under Changes: `B: health moved to a shared struct, because old saves broke → affects C, E`.
@@ -120,7 +122,13 @@ Leave out a line that has nothing to say. No explanations, no list of files, no 
 
 ## Your own context
 
-After each step, check how full you are with `mcp__ccd_session_mgmt__get_usage`. Above about 70%, finish updating the plan and tell the user to continue in a new session with `/rs-dev:run-plan <path>`. That is better than being compacted, because the plan holds everything that matters and a summary might not.
+After each step, check how full you are with `mcp__ccd_session_mgmt__get_usage`. Above about 70%, hand over to a new manager. That is better than being compacted, because the plan holds everything that matters and a summary might not. Hand over only between steps, never while a worker runs.
+
+1. Finish updating the plan.
+2. Tell the user in one line that you are full, and ask for a go to start the next manager.
+3. After the go, start it with `mcp__ccd_session__start_session`: `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false` (so it runs in this worktree, on this branch), your model, and the title `<name> · manager <n+1>` (you are manager 1 if your title has no number). Prompt: `You are manager <n+1> of this plan. The previous manager handed over because its context was full. Use the rs-dev:run-plan skill with <absolute path to the plan>. Keep your title.` The tool also needs a `background`: the task name, the plan's goal in one sentence, and that the plan file is the only source of where things stand.
+4. Tell the user it has started, that it is nested under you and they can take it out from its row's menu, and that its workers will nest under it. Your workers stay under you.
+5. After that, do nothing more for the plan. If the user writes to you, point them to the new manager.
 
 ## At the end
 
