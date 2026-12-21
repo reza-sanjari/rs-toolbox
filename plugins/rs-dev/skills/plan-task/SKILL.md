@@ -33,6 +33,18 @@ Running steps in parallel is not a separate setup. It is a choice per step in th
 
 Tell the user, in a few lines: the setup, the two or three reasons that decided it, and what would change your mind. No scores. Then ask them to confirm the setup through the question UI.
 
+### Name the task
+
+In the same question round, suggest a name for the task and let the user confirm or change it:
+- A ticket or other ID if there is one, then 2 to 4 words about the task, for example `PROJ-123 login timeout`. Without an ID, just the words, for example `invoice export`.
+- Lower case except the ID. Something unique about this task, so it can be told apart from others later.
+
+Once it is confirmed, set up the session (desktop app only; skip what does not exist, for example in a terminal):
+1. Rename this session to `<name> · plan` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`).
+2. Create a sidebar section named `<name>` with `mcp__ccd_sidebar__create_section`, and move this session into it with `mcp__ccd_sidebar__move_sessions` (`session_ids: ["self"]`). Load the tools with `ToolSearch` if needed.
+
+If the user later wants another name, rename this session and the section's sessions the same way, and update the plan.
+
 **One session, with or without subagents:** give a short outline in chat, with the model to use, and stop. Write no plan file. If subagents are used, say which jobs they get, and follow "Models and limits" below.
 
 **Manager + worker sessions:** continue with step 3.
@@ -59,13 +71,14 @@ Settle what the early steps depend on. For later steps, settle only what would c
 
 ## 5. Write the plan file
 
-Write it to `.plans/<short-name>.md` in the project's main checkout. Never commit it. In a git repository, first create `.plans/.gitignore` with the single line `*`, so that the folder ignores itself. Leave the project's own `.gitignore` alone. Check with `git status` that nothing from `.plans/` shows up.
+Write it to `.plans/<name>.md` (the task name in lower case, with hyphens) in the project's main checkout. Never commit it. In a git repository, first create `.plans/.gitignore` with the single line `*`, so that the folder ignores itself. Leave the project's own `.gitignore` alone. Check with `git status` that nothing from `.plans/` shows up.
 
 Use this format:
 
 ```markdown
 # <Task>
 
+**Name:** <the confirmed task name>
 **Goal:** <one or two sentences: what is true when this is finished>
 **Not included:** <what is deliberately left out>
 **Links:** <ticket, documents>

@@ -35,6 +35,10 @@ If the user asks you for project work, offer to send it to the right worker or t
 
 Read the plan. It is the only source for where things stand, also if an earlier manager did the first steps.
 
+Take the task name from the plan's `**Name:**` line. If it has none (an older plan), suggest one the way `plan-task` does, ask the user to confirm it, and add it to the plan. Then, in the desktop app (skip what does not exist):
+1. Rename this session to `<name> · manager` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`).
+2. Create the sidebar section `<name>` with `mcp__ccd_sidebar__create_section` (it returns the existing one if the planner made it), and move this session into it with `mcp__ccd_sidebar__move_sessions` (`session_ids: ["self"]`). Workers you start are nested under you, so they need no move.
+
 If a step is marked `running`, find its session by the id in the plan before doing anything else, and do not start it twice.
 
 Then say in two or three lines what is done and what comes next, and wait for the user's go.
@@ -73,7 +77,7 @@ End with this report, at most 15 lines:
 - Not checked: what is still unproven, or "nothing"
 ```
 
-Start it as a real session, not a subagent, with `mcp__ccd_session__start_session` (load it with `ToolSearch` if needed): `initiation: "user_asked"`, `context: "fresh"`, the step's model, and a title like `<Task> · <X> – <title>`. Use `use_worktree: false`, or `true` for parallel steps.
+Start it as a real session, not a subagent, with `mcp__ccd_session__start_session` (load it with `ToolSearch` if needed): `initiation: "user_asked"`, `context: "fresh"`, the step's model, and the title `<name> · <X> – <title>`, for example `invoice export · B – add export`. Use `use_worktree: false`, or `true` for parallel steps.
 
 Mark the step `running` in the plan, with the session id. Tell the user in one line that it has started.
 

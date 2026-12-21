@@ -36,6 +36,8 @@ Personal Claude plugin marketplace with reusable skills (and later hooks and sub
 
 **Typical use:** `/rs-dev:plan-task <task or ticket>`, then `/rs-dev:run-plan <plan file>` in a new session.
 
+**Session names:** the planner suggests a task name (a ticket ID if there is one, plus a few words) and asks you to confirm it. It goes into the plan, and every session uses it: `<name> · plan`, `<name> · manager`, `<name> · A – <step title>`. In the desktop app the planner and the manager also move themselves into a sidebar section named after the task, with the workers nested under the manager.
+
 ## Modes
 
 A "mode" is just the set of plugins you install:
@@ -123,7 +125,7 @@ Rules:
 
 ## Versioning
 
-Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.3.0`.
+Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.4.0`.
 
 **Always bump the version of a plugin when you push a change to it.** Once `version` is set, users only receive an update when the number changes.
 
