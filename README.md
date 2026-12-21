@@ -125,7 +125,7 @@ Rules:
 
 ## Versioning
 
-Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.4.0`.
+Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.4.1`.
 
 **Always bump the version of a plugin when you push a change to it.** Once `version` is set, users only receive an update when the number changes.
 

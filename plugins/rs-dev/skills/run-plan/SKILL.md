@@ -39,6 +39,11 @@ Take the task name from the plan's `**Name:**` line. If it has none (an older pl
 1. Rename this session to `<name> · manager` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`).
 2. Create the sidebar section `<name>` with `mcp__ccd_sidebar__create_section` (it returns the existing one if the planner made it), and move this session into it with `mcp__ccd_sidebar__move_sessions` (`session_ids: ["self"]`). Workers you start are nested under you, so they need no move.
 
+Check the plan's `**Branch:**` line against the branch you are on (`git branch --show-current`). The app creates the branch when the user starts you in a worktree, so never create or switch branches yourself.
+- It says `set by the manager`: write your branch there. Workers commit to it.
+- It names your branch: go on.
+- It names another branch: change nothing and stop. The earlier steps' commits are on that branch. Tell the user to start you again in that branch's worktree.
+
 If a step is marked `running`, find its session by the id in the plan before doing anything else, and do not start it twice.
 
 Then say in two or three lines what is done and what comes next, and wait for the user's go.

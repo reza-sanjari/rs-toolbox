@@ -56,7 +56,7 @@ Settle what the early steps depend on. For later steps, settle only what would c
 ## 4. Split into steps
 
 - One step is one worker session with one clear result that can be checked.
-- Every session costs a lot just to start. Join tiny steps (create a branch, change a setting) to a neighbour.
+- Every session costs a lot just to start. Join tiny steps (change a setting, add a dependency) to a neighbour.
 - A step that has to read widely and also build a lot is too big for one context. Split it.
 - Put the riskiest unknown first, so that a surprise changes the plan early.
 - Mark steps as parallel only if they touch different files and neither needs the other's result. Each parallel step gets its own worktree, and a later step merges them.
@@ -82,7 +82,7 @@ Use this format:
 **Goal:** <one or two sentences: what is true when this is finished>
 **Not included:** <what is deliberately left out>
 **Links:** <ticket, documents>
-**Branch:** <branch> · **Manager model:** <model>
+**Branch:** set by the manager · **Manager model:** <model>
 **Commits:** <each worker commits its own finished step, no push | other>
 
 ## Decisions
