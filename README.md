@@ -32,6 +32,7 @@ Personal Claude plugin marketplace with reusable skills (and later hooks and sub
 |---------------------|-----------------|--------------|
 | `/rs-dev:plan-task` | By command only | Sizes up a task and recommends a setup: one session, one session with subagents, or a manager with worker sessions. For the last one it writes a plan to `.plans/`, which is never committed. |
 | `/rs-dev:run-plan`  | By command only | Manages that plan: one worker session per step, short reports, and your go before each step. Run it again in a new session to take over a half-finished plan. Starting sessions by itself needs the Claude desktop app. |
+| `/rs-dev:walkthrough` | Automatically or by command | Explains the work as it happens: what each step does and why, what was rejected, and how that part of the project works. Stops at real decisions and keeps a decision log in `.plans/`. A manager passes it to its worker sessions, so you talk to the workers. Say "stop walkthrough" or "normal mode" to turn it off. |
 
 **Typical use:** `/rs-dev:plan-task <task or ticket>`, then `/rs-dev:run-plan <plan file>` in a new session.
 
@@ -122,7 +123,7 @@ Rules:
 
 ## Versioning
 
-Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.2.0`.
+Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.3.0`.
 
 **Always bump the version of a plugin when you push a change to it.** Once `version` is set, users only receive an update when the number changes.
 
