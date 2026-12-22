@@ -31,12 +31,12 @@ Personal Claude plugin marketplace with reusable skills (and later hooks and sub
 | Skill               | Starts          | What it does |
 |---------------------|-----------------|--------------|
 | `/rs-dev:plan-task` | By command only | Sizes up a task and recommends a setup: one session, one session with subagents, or a manager with worker sessions. For the last one it writes a plan to `.plans/`, which is never committed. |
-| `/rs-dev:run-plan`  | By command only | Manages that plan: one worker session per step, short reports, and your go before each step. Start it with the worktree option on: it moves the plan into its worktree and keeps it up to date there. Run it again in a new session to take over a half-finished plan. Starting sessions by itself needs the Claude desktop app. |
+| `/rs-dev:run-plan`  | By the planner or by command | Manages that plan: one worker session per step, short reports, and your go before each step. It runs in its own worktree and keeps its copy of the plan up to date there. To start it by hand, or to take over a half-finished plan, run it in a new session. Starting sessions by itself needs the Claude desktop app. |
 | `/rs-dev:walkthrough` | Automatically or by command | Explains the work as it happens: what each step does and why, what was rejected, and how that part of the project works. Stops at real decisions and keeps a decision log in `.plans/`. A manager passes it to its worker sessions, so you talk to the workers. Say "stop walkthrough" or "normal mode" to turn it off. |
 
-**Typical use:** `/rs-dev:plan-task <task or ticket>`, then `/rs-dev:run-plan <plan file>` in a new session.
+**Typical use:** `/rs-dev:plan-task <task or ticket>`. After you approve the plan, the planner starts the manager in a new worktree, and the manager starts the workers. In a terminal, run `/rs-dev:run-plan <plan file>` yourself in a new session. Run the planner on a model at least as strong as the manager's, because a session cannot start a stronger one.
 
-**Session names:** the planner suggests a task name (a ticket ID if there is one, plus a few words) and asks you to confirm it. It goes into the plan, and every session uses it: `<name> · plan`, `<name> · manager`, `<name> · A – <step title>`. In the desktop app the planner and the manager also move themselves into a sidebar section named after the task, with the workers nested under the manager.
+**Session names:** the planner suggests a task name (a ticket ID if there is one, plus a few words) and asks you to confirm it. It goes into the plan, and every session uses it: `<name> · plan`, `<name> · manager`, `<name> · A – <step title>`. In the desktop app each session is linked to the one that started it: the manager to the planner, the workers to the manager.
 
 ## Modes
 
@@ -125,7 +125,7 @@ Rules:
 
 ## Versioning
 
-Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.4.3`.
+Each plugin has its own [semantic version](https://semver.org) (`MAJOR.MINOR.PATCH`) in its `plugin.json`. Current versions: `rs` `0.2.0`, `rs-dev` `0.4.4`.
 
 **Always bump the version of a plugin when you push a change to it.** Once `version` is set, users only receive an update when the number changes.
 

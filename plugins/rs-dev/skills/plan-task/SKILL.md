@@ -39,11 +39,9 @@ In the same question round, suggest a name for the task and let the user confirm
 - A ticket or other ID if there is one, then 2 to 4 words about the task, for example `PROJ-123 login timeout`. Without an ID, just the words, for example `invoice export`.
 - Lower case except the ID. Something unique about this task, so it can be told apart from others later.
 
-Once it is confirmed, set up the session (desktop app only; skip what does not exist, for example in a terminal):
-1. Rename this session to `<name> · plan` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`).
-2. Create a sidebar section named `<name>` with `mcp__ccd_sidebar__create_section`, and move this session into it with `mcp__ccd_sidebar__move_sessions` (`session_ids: ["self"]`). Load the tools with `ToolSearch` if needed.
+Once it is confirmed, rename this session to `<name> · plan` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`; load it with `ToolSearch` if needed). Skip this where the tool does not exist, for example in a terminal.
 
-If the user later wants another name, rename this session and the section's sessions the same way, and update the plan.
+If the user wants another name before the manager starts, rename this session again and update the plan.
 
 **One session, with or without subagents:** give a short outline in chat, with the model to use, and stop. Write no plan file. If subagents are used, say which jobs they get, and follow "Models and limits" below.
 
@@ -66,7 +64,7 @@ Settle what the early steps depend on. For later steps, settle only what would c
 - **Sonnet:** the default, for every step with clear criteria.
 - **Opus:** only where a mistake would spread to later steps and be hard to notice. Give the reason in the step. If more than about a third of the steps need it, look again.
 - **Haiku:** only for subagents that gather or check something simple, never for a worker session.
-- The manager runs on the strongest model in the plan, because it cannot start a worker on a stronger model than its own.
+- The manager runs on the strongest model in the plan, because it cannot start a worker on a stronger model than its own. The same goes for you: you can only start a manager on your own model or a weaker one.
 - Skills and project agents can pin their own model or a turn limit (`model:` and `maxTurns:` at the top of their file). Check the ones the plan relies on, and write down what matters in the step.
 
 ## 5. Write the plan file
@@ -105,4 +103,15 @@ Write no full prompts. `run-plan` builds each one when the step starts, from the
 
 ## 6. Hand over
 
-Show the user the steps as a short table (step, result, model) and ask them to approve or change the plan. After approval, tell them to open a new session on the manager model, with the worktree option on, and run `/rs-dev:run-plan <absolute path to the plan>`. A new session keeps everything from planning out of the manager's context. Also tell them that the manager moves the plan into its worktree and works on it there, so this copy goes out of date.
+Show the user the steps as a short table (step, result, model). Then ask through the question UI: approve and start the manager, or change the plan.
+
+After approval, start the manager as its own session, so that nothing from planning fills its context. Use `mcp__ccd_session__start_session` (load it with `ToolSearch` if needed):
+- `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: true`, `source_branch`: the branch you are on, `model`: the manager model from the plan, `title`: `<name> · manager`
+- `prompt`: `You are the manager of this plan. Use the rs-dev:run-plan skill with <absolute path to the plan>.` If walkthrough mode is on here, add `Walkthrough mode: use the rs-dev:walkthrough skill as a manager.`
+- `background`: the task name, the goal in one sentence, and that the plan file is the only source for where things stand
+
+Then tell the user in one or two lines that the manager has started, with its link, that it waits for their go there, and that it works on its own copy of the plan, so the one here goes out of date.
+
+If the tool does not exist, or the manager needs a stronger model than yours, tell the user to open a new session on the manager model, with the worktree option on, and run `/rs-dev:run-plan <absolute path to the plan>`.
+
+**After that you are finished.** Do not message the manager, read its session or the plan, or report on its progress. If the app wakes you with a note about it, answer with one short line and use no tools. If the user wants something about the running plan, point them to the manager.

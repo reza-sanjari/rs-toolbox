@@ -4,13 +4,14 @@ description: >
   Act as the manager of a plan made by /rs-dev:plan-task: start one worker
   session per step, take its report, keep the plan up to date, and wait for the
   user's go before the next step. Also continues a half-finished plan in a new
-  session. Invoke only with /rs-dev:run-plan.
-disable-model-invocation: true
+  session. Use only when the user types /rs-dev:run-plan, or when this session's
+  brief names this skill and a plan file. Never start it on your own because a
+  plan exists or a task looks big.
 ---
 
 # run-plan
 
-Plan: $ARGUMENTS
+Plan: $ARGUMENTS (or the path in your brief)
 
 If no path is given, look in `.plans/` of the folder you are in, then of the project's main checkout. If there are several unfinished plans, ask which one.
 
@@ -40,11 +41,9 @@ Read the plan. It is the only source for where things stand, also if an earlier 
 2. From now on, use only that copy: for your edits, in every worker prompt and in the handover to the next manager. Never edit the old one.
 3. Tell the user in one line where the plan is now, and that the old one in the main checkout is out of date and can be deleted.
 
-Take the task name from the plan's `**Name:**` line. If it has none (an older plan), suggest one the way `plan-task` does, ask the user to confirm it, and add it to the plan. Then, in the desktop app (skip what does not exist):
-1. Rename this session to `<name> · manager` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`). If your title already is `<name> · manager <n>`, keep it.
-2. Create the sidebar section `<name>` with `mcp__ccd_sidebar__create_section` (it returns the existing one if the planner made it), and move this session into it with `mcp__ccd_sidebar__move_sessions` (`session_ids: ["self"]`). Workers you start are nested under you, so they need no move. If you are nested under an earlier manager, the move leaves you there: the user takes you out from the row's menu.
+Take the task name from the plan's `**Name:**` line. If it has none (an older plan), suggest one the way `plan-task` does, ask the user to confirm it, and add it to the plan. Then rename this session to `<name> · manager` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`), unless your brief gave you a title or the tool does not exist, for example in a terminal.
 
-Check the plan's `**Branch:**` line against the branch you are on (`git branch --show-current`). The app creates the branch when the user starts you in a worktree, so never create or switch branches yourself.
+Check the plan's `**Branch:**` line against the branch you are on (`git branch --show-current`). The app creates the branch when you are started in a worktree, so never create or switch branches yourself.
 - It says `set by the manager`: write your branch there. Workers commit to it.
 - It names your branch: go on.
 - It names another branch, but no step is `done` or `running`: nothing was committed there yet, so write your branch instead.
@@ -131,7 +130,7 @@ After each step, check how full you are with `mcp__ccd_session_mgmt__get_usage`.
 
 1. Finish updating the plan.
 2. Tell the user in one line that you are full, and ask for a go to start the next manager.
-3. After the go, start it with `mcp__ccd_session__start_session`: `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false` (so it runs in this worktree, on this branch), your model, and the title `<name> · manager <n+1>` (you are manager 1 if your title has no number). Prompt: `You are manager <n+1> of this plan. The previous manager handed over because its context was full. Use the rs-dev:run-plan skill with <absolute path to the plan>. Keep your title.` The tool also needs a `background`: the task name, the plan's goal in one sentence, and that the plan file is the only source of where things stand.
+3. After the go, start it with `mcp__ccd_session__start_session`: `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false` (so it runs in this worktree, on this branch), your model, and the title `<name> · manager <n+1>` (you are manager 1 if your title has no number). Prompt: `You are manager <n+1> of this plan. The previous manager handed over because its context was full. Use the rs-dev:run-plan skill with <absolute path to the plan>. Your title is <name> · manager <n+1>, keep it.` The tool also needs a `background`: the task name, the plan's goal in one sentence, and that the plan file is the only source of where things stand.
 4. Tell the user it has started, that it is nested under you and they can take it out from its row's menu, and that its workers will nest under it. Your workers stay under you.
 5. After that, do nothing more for the plan. If the user writes to you, point them to the new manager.
 
